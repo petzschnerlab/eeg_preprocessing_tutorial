@@ -200,7 +200,7 @@ This runs the same test step by step on your own grand average and stops
 after every step. It shows you a figure, explains it, and waits for Enter.
 Three times it asks you to type an answer: how many false alarms you expect,
 what share of the swaps beats your data, and which sentence belongs in your
-report. Nothing is graded. The eight steps:
+report. The tutorial goes through eight steps:
 
 1. your data: both conditions and their difference;
 2. one t-test per channel and time point, and how many "significant" points
