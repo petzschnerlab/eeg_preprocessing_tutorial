@@ -35,7 +35,7 @@ function out = cpsy1197_timefreq_prepare(where, params)
 % TIME
 %   About 15 s per recording on a current laptop, nearly all of it the ICA.
 %   One experiment, 35 or so recordings, is under 10 minutes. The script is
-%   resumable: a recording that already has a _tf.mat is skipped.
+%   resumable: a recording that already has a _tf.mat is left alone.
 %
 % params (all optional)
 %   experiment   'P3b', 'N170' or 'N400'. Default: every one it finds.
@@ -58,7 +58,7 @@ function out = cpsy1197_timefreq_prepare(where, params)
 %
 % OUT
 %   out.files    the _tf.mat files written
-%   out.skipped  recordings that were skipped, and why
+%   out.skipped  recordings that could not be done, and why
 %
 % Next: cpsy1197_timefreq('data')
 %
@@ -122,12 +122,12 @@ for k = 1:numel(files)
     fprintf('%-28s ', base);
 
     if exist(tfFile, 'file') && ~p.overwrite
-        fprintf('already done, skipped\n');
+        fprintf('already done\n');
         out.files{end+1} = tfFile; %#ok<AGROW>
         continue
     end
     if ~exist(rawFile, 'file')
-        fprintf('SKIPPED: no %s next to the clean file\n', [base '.set']);
+        fprintf('NOT DONE: no %s next to the clean file\n', [base '.set']);
         out.skipped{end+1} = sprintf('%s: raw file missing', base); %#ok<AGROW>
         continue
     end
@@ -149,7 +149,7 @@ end
 
 fprintf('\n%d file(s) ready.\n', numel(out.files));
 if ~isempty(out.skipped)
-    fprintf('%d skipped:\n', numel(out.skipped));
+    fprintf('%d could not be done:\n', numel(out.skipped));
     fprintf('  %s\n', out.skipped{:});
 end
 if isfolder(where), nextArg = where; else, nextArg = 'data'; end
