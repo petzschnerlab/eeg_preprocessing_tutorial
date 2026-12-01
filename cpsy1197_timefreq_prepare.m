@@ -70,6 +70,7 @@ if isempty(which('ft_defaults'))
     error(['FieldTrip is not on your MATLAB path. Run addpath with your ' ...
            'FieldTrip folder, then cpsy1197_check.']);
 end
+checkpipeline();
 global ft_default %#ok<GVMIS>
 ftBefore  = ft_default;
 ftRestore = onCleanup(@() restoreft(ftBefore)); %#ok<NASGU>
@@ -136,6 +137,14 @@ for k = 1:numel(files)
     try
         tf = oneRecording(cleanFile, rawFile, p);
     catch ME
+        % A guard trip means something wrote to a file this script must
+        % never write. Stop the whole run: carrying on would do it again
+        % to the next recording, and the next.
+        if any(strcmp(ME.identifier, {'cpsy1197:timefreq:clobbered', ...
+                                      'cpsy1197:timefreq:missing'}))
+            fprintf('STOPPING.\n\n');
+            rethrow(ME);
+        end
         fprintf('FAILED: %s\n', ME.message);
         out.skipped{end+1} = sprintf('%s: %s', base, ME.message); %#ok<AGROW>
         continue
@@ -375,6 +384,35 @@ if ~isempty(p.subjects)
     files = files(keep);
 end
 files = sort(files);
+end
+
+function checkpipeline()
+% Refuse to run against a cpsy1197_preprocess that predates params.save.
+%
+% This script re-runs the pipeline and relies on params.save = false to stop
+% it writing anything. An older cpsy1197_preprocess has no such option: it
+% saves unconditionally, so it would overwrite the _clean.mat and
+% _summary.mat this script exists to leave alone, with data cut to a
+% different epoch and with no trial rejection applied. The check has to
+% happen here, before the first recording, because afterwards the damage is
+% already done.
+pf = which('cpsy1197_preprocess');
+if isempty(pf)
+    error(['cpsy1197_preprocess is not on your MATLAB path. cd into the folder ' ...
+           'that holds the course scripts and try again.']);
+end
+if isempty(regexp(fileread(pf), 'ft_getopt\(params,\s*''save''', 'once'))
+    error('cpsy1197:timefreq:oldpipeline', ...
+          ['Your copy of cpsy1197_preprocess.m is too old for this script, and\n' ...
+           'running it would overwrite your cleaned data.\n\n' ...
+           '    %s\n\n' ...
+           'That version always writes _clean.mat and _summary.mat when it\n' ...
+           'finishes. This script needs the newer one, which takes params.save\n' ...
+           'and can be told not to.\n\n' ...
+           'Update the whole course folder and run this again:\n' ...
+           '    git pull\n\n' ...
+           'Nothing has been touched.'], pf);
+end
 end
 
 function g = guardfiles(fdir, base)
