@@ -13,8 +13,12 @@ from the real data and the exact console output to compare against, is in
 | `cpsy1197_average_across.m` | Averages the participants into a grand average and draws it (for 10 November). |
 | `cpsy1197_cluster_test.m` | Tests whether the two conditions differ (cluster-based permutation test). |
 | `cpsy1197_cluster_tutorial.m` | A guided tour through the same test, step by step, on your own data. |
+| `cpsy1197_timefreq_prepare.m` | Re-cuts wider epochs and makes one time-frequency map per participant (for 1 December). |
+| `cpsy1197_timefreq.m` | Grand-average time-frequency maps, six figures, and the cluster test over channels x frequency x time. |
+| `cpsy1197_timefreq_tutorial.m` | A guided tour through time-frequency analysis on made-up signals. No data needed. |
 | `TUTORIAL.md` | The walkthrough. Start here. |
 | `TUTORIAL_Averaging.md` | The second walkthrough: averaging, for 10 November. |
+| `TUTORIAL_TimeFrequency.md` | The third walkthrough: time-frequency, for 1 December. |
 
 ## First run
 
@@ -71,6 +75,20 @@ ga = cpsy1197_average_across('data')  % grand average, difference wave, figures
 cpsy1197_cluster_tutorial('data')     % guided tour of the statistics (first time)
 stat = cpsy1197_cluster_test('data')  % the test you report
 ```
+
+## Time-frequency, from 1 December
+
+Not part of the paper. It asks a different question of the same recordings:
+which rhythms change, and when. The middle line is the slow one, about ten
+seconds per recording, and it writes only its own files.
+
+```matlab
+cpsy1197_timefreq_tutorial            % the idea, on made-up signals. 15 min, no data
+cpsy1197_timefreq_prepare('data')     % wider epochs and one map per participant
+ga = cpsy1197_timefreq('data')        % the grand average and six figures
+```
+
+See [TUTORIAL_TimeFrequency.md](TUTORIAL_TimeFrequency.md).
 
 ## If something breaks
 

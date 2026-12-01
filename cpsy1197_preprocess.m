@@ -38,7 +38,10 @@ function out = cpsy1197_preprocess(subjectFile, params)
 %              submit through Canvas.
 %
 % params works like a FieldTrip cfg: a field you leave out takes the
-% default listed under PARAMETERS below.
+% default listed under PARAMETERS below. One of them is worth knowing about:
+% params.save is true unless you say otherwise, and it is what writes the two
+% .mat files. A script that re-runs a recording for some other purpose sets
+% it to false so that your cleaned data and your summary stay as they are.
 %
 % CPSY 1197, Fall 2026.
 
@@ -79,6 +82,12 @@ p.interactive = ft_getopt(params, 'interactive', true);
 % itself: with interactive false and visualCheck true, your decisions of
 % stages 4 and 5 come from the presets below and only stage 9 asks you.
 p.visualCheck = ft_getopt(params, 'visualCheck', p.interactive);
+
+% Whether the two .mat files at the end get written. True for a normal run.
+% A script that re-runs a recording only to take something else out of it
+% passes false, so that it cannot overwrite the cleaned data and the summary
+% you already have. cpsy1197_timefreq_prepare does exactly that.
+p.save        = ft_getopt(params, 'save',        true);
 
 % Electrode positions. The raw files carry none, so they come from
 % FieldTrip's standard 10-20 template, which contains every channel of this
@@ -716,18 +725,26 @@ end
 summaryFile = fullfile(fdir, [fbase '_summary.mat']);
 log.summaryFile = summaryFile;
 summary = struct('log', log, 'avg', avg);
-save(summaryFile, '-struct', 'summary');
-d = dir(summaryFile);
-fprintf('Saved %s (%.0f kB).\n', summaryFile, d.bytes/1024);
+if p.save
+    save(summaryFile, '-struct', 'summary');
+    d = dir(summaryFile);
+    fprintf('Saved %s (%.0f kB).\n', summaryFile, d.bytes/1024);
+else
+    fprintf('params.save is false, so no file was written here.\n');
+end
 
 %% --------------------------------------------------------------------- DONE
 out = struct('data', data, 'log', log, 'avg', avg);
 cleanFile = fullfile(fdir, [fbase '_clean.mat']);
-save(cleanFile, '-struct', 'out');
-d = dir(cleanFile);
-fprintf('Saved %s (%.1f MB). Keep it on your machine, do not upload it.\n', cleanFile, d.bytes/1024^2);
-fprintf('\nDone. Now print your report:\n');
-fprintf('  cpsy1197_report(out, ''Your Name'')\n\n');
+if p.save
+    save(cleanFile, '-struct', 'out');
+    d = dir(cleanFile);
+    fprintf('Saved %s (%.1f MB). Keep it on your machine, do not upload it.\n', cleanFile, d.bytes/1024^2);
+    fprintf('\nDone. Now print your report:\n');
+    fprintf('  cpsy1197_report(out, ''Your Name'')\n\n');
+else
+    fprintf('\nDone. Nothing was saved. Everything is in the output you asked for.\n\n');
+end
 end
 
 % ---------------------------------------------------------------------------
