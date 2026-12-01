@@ -110,7 +110,7 @@ It is the wrong thing to do if you want to know what the brain's rhythms were
 doing, because a rhythm that starts at a slightly different phase on each
 trial averages to nothing at all.
 
-Your lecture made this point with two pictures: an alpha burst and an evoked
+The lecture made this point with two pictures: an alpha burst and an evoked
 potential. The evoked potential survives averaging. The alpha burst does not.
 Everything below is about getting the alpha burst back.
 
@@ -155,7 +155,7 @@ the two signals has been thrown away.
 
 ### 1.2 A window gives it a time axis
 
-The fix is the obvious one, and it is the one your lecture showed as a grid
+The fix is the obvious one, and it is the one the lecture showed as a grid
 of little clock faces: do not transform the whole stretch at once. Take a
 short window, transform what is inside it, slide it along, repeat. One
 spectrum per position is a **map** — time across, frequency up, power as
@@ -182,7 +182,7 @@ easier to separate in *time*. What does it do to frequency?
 > This is the **time-frequency uncertainty principle**. It is not a
 > limitation of the software or of your computer. To measure a frequency you
 > have to watch for a while, and whatever happened during that while gets
-> blurred together. Your lecture already named the cost when it introduced
+> blurred together. The lecture already named the cost when it introduced
 > tapering: *the cost is a loss in resolution*. This is the same cost, stated
 > as a law. The only choice you have is where to spend the blur.
 
@@ -495,7 +495,7 @@ with the full set the standard errors will shrink.)
 
 Six figures are written next to the data as `grandavg_tf_<experiment>_*.png`.
 
-> **A note before you look.** Your lecture slide on absolute versus baseline
+> **A note before you look.** The lecture slide on absolute versus baseline
 > ERSP came from EEGLAB, which draws frequency **increasing downward**.
 > FieldTrip and these figures draw it **increasing upward**, the usual way
 > round for a graph. The pictures are the same; one of them is upside down
@@ -693,7 +693,7 @@ tell you about the theta increase?
 
 Theta (4–7 Hz), alpha (8–12 Hz) and beta (13–25 Hz) averaged within their
 bands and drawn over time, both conditions, shaded by one standard error
-across participants. The band names are the ones from your lecture.
+across participants. The band names are the ones from the lecture.
 
 A map is good for finding an effect and bad for judging its size. This figure
 is the opposite. Use it to read off *when* things happen and whether the two
