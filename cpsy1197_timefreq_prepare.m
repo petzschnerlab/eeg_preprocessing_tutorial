@@ -378,25 +378,53 @@ files = sort(files);
 end
 
 function g = guardfiles(fdir, base)
-% Size and modification time of the files this script must never write.
+% Size of the files this script must never write, recorded so it can be
+% checked again at the end.
+%
+% Size only, deliberately. This used to record the modification time as
+% well, which turned out to be useless as a tripwire: Dropbox, OneDrive,
+% iCloud Drive and Google Drive all rewrite a file's timestamp when they
+% re-sync or re-download it, even though nobody edited it. Students whose
+% data folder was in one of those saw the run stop with a message saying
+% their cleaned data had been changed, when nothing had. A rewrite that
+% actually mattered would change the size.
 names = {[base '_clean.mat'], [base '_summary.mat'], [base '_erp.mat']};
-g = struct('file', {}, 'bytes', {}, 'datenum', {});
+g = struct('file', {}, 'bytes', {});
 for k = 1:numel(names)
     f = fullfile(fdir, names{k});
     d = dir(f);
     if isempty(d), continue; end
-    g(end+1) = struct('file', f, 'bytes', d.bytes, 'datenum', d.datenum); %#ok<AGROW>
+    g(end+1) = struct('file', f, 'bytes', d.bytes); %#ok<AGROW>
 end
 end
 
 function checkguard(g)
 for k = 1:numel(g)
     d = dir(g(k).file);
-    if isempty(d) || d.bytes ~= g(k).bytes || d.datenum ~= g(k).datenum
+
+    % A file sitting in a synced folder can be invisible for a moment while
+    % the sync client is busy with it. Ask again before believing it is gone.
+    tries = 0;
+    while isempty(d) && tries < 3
+        pause(0.5);
+        d = dir(g(k).file);
+        tries = tries + 1;
+    end
+
+    if isempty(d)
+        error('cpsy1197:timefreq:missing', ...
+              ['%s is not there any more.\n' ...
+               'This script never deletes it, so something outside MATLAB moved it. ' ...
+               'If your data folder is in Dropbox, OneDrive or iCloud, let it finish ' ...
+               'syncing and run this again.'], g(k).file);
+    end
+
+    if d.bytes ~= g(k).bytes
         error('cpsy1197:timefreq:clobbered', ...
-              ['%s was changed while this ran, and it should not have been.\n' ...
-               'Stopping now so that nothing else is touched. Tell the instructor: ' ...
-               'this is a bug in cpsy1197_timefreq_prepare, not something you did.'], g(k).file);
+              ['%s changed size while this ran: %d bytes before, %d after.\n' ...
+               'It should not have. Stopping now so that nothing else is touched. ' ...
+               'Tell the instructor: this is a bug in cpsy1197_timefreq_prepare, ' ...
+               'not something you did.'], g(k).file, g(k).bytes, d.bytes);
     end
 end
 end
